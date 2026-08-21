@@ -162,6 +162,56 @@ export const runtimeHandler = {
     }
 };
 
+export const statusHandler = {
+    async status() {
+        const cs = new ConfigServiceImpl();
+        const pm = new ProjectManagerImpl();
+        const sl = new SkillLoaderImpl();
+        const prm = new PromptManagerImpl();
+
+        const config = await cs.getConfig();
+
+        // Active project
+        let project = null;
+        if (config.activeProjectId) {
+            project = await pm.getProject(config.activeProjectId);
+        }
+
+        // Runtime
+        const runtimeUrl = config.ollamaUrl;
+
+        // Models, skills, prompts
+        const models = project?.targetModels ?? [];
+        const skills = project ? await sl.listSkills(project) : [];
+        const prompts = project ? await prm.listPrompts(project) : [];
+
+        // Warmup info
+        const warmupEnabled = project?.enablePrediction ?? false;
+        const lastWarmupTs = project?.lastWarmupTimestamp ?? 0;
+        const lastWarmupStr = lastWarmupTs > 0
+            ? new Date(lastWarmupTs).toISOString()
+            : "never";
+
+        // Format output
+        const lines: string[] = [];
+        lines.push(chalk.bold("Project:") + (project ? ` ${project.name}` : " (none)"));
+        if (project?.sourcePath) {
+            lines.push(chalk.dim("  path:") + ` ${project.sourcePath}`);
+        }
+
+        lines.push(chalk.bold("Runtime:") + ` ${runtimeUrl}`);
+        lines.push(chalk.bold("Models:") + (models.length > 0 ? ` ${models.join(", ")}` : " (none configured)"));
+
+        lines.push(chalk.bold("Skills:") + (skills.length > 0 ? ` ${skills.length} loaded` : " (none)"));
+        lines.push(chalk.bold("Prompts:") + ` ${prompts.length} registered`);
+
+        lines.push(chalk.bold("Warmup:") + ` ${warmupEnabled ? chalk.green("enabled") : chalk.yellow("disabled")}`);
+        lines.push(chalk.bold("Last warmup:") + ` ${lastWarmupStr}`);
+
+        console.log(lines.join("\n"));
+    }
+};
+
 export const warmHandler = {
     async warm() {
         const pm = new ProjectManagerImpl();

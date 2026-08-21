@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { Command } from "commander";
 import { BuildInfo } from "./core/BuildInfo.js";
-import { projectHandler, promptHandler, runtimeHandler, warmHandler } from "./cli/CommandHandlers.js";
+import { projectHandler, promptHandler, runtimeHandler, warmHandler, statusHandler } from "./cli/CommandHandlers.js";
 
 const program = new Command();
 
@@ -29,6 +29,7 @@ runtime.command("status").action(runtimeHandler.status);
 runtime.command("models").action(runtimeHandler.models);
 
 program.command("warm").description("Trigger manual warmup").action(warmHandler.warm);
+program.command("status").description("Show current project and runtime status").action(statusHandler.status);
 
 // Interactive mode when no arguments
 if (process.argv.length === 2) {
